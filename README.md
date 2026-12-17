@@ -12,7 +12,7 @@ Sistem informasi pencatatan transaksi cepat, kasbon pelanggan, cek barang masuk 
 - `supabase/seed.sql` — Data contoh warung kelontong untuk testing
 - `supabase/functions/create-midtrans-snap/index.ts` — Edge Function untuk Midtrans Snap Sandbox
 
-## Panduan Testing ke 3 Narasumber (Sesuai Metrik Slide 7)
+## Panduan Testing ke 3 Narasumber
 1. **Narasumber 2 (Jam Ramai):** Buka tab **Kasir**, cari barang, tap **+ Pilih**, klik **TUNAI** → target **≤ 10 detik**.
 2. **Narasumber 2 & 3 (Kasbon):** Pilih barang, klik **KASBON**, pilih pelanggan + jatuh tempo → target **< 20 detik**. Buka tab **Kasbon** untuk temukan yang jatuh tempo/terlambat → target **< 1 menit**. Coba tombol **Tagih via WA**.
 3. **Narasumber 3 (Barang Masuk Sales):** Buka tab **Stok & Sales** → **+ Cek Barang Masuk**, isi pesanan vs datang berbeda (misal pesan 12, datang 10) → selisih langsung muncul dan tercatat.
