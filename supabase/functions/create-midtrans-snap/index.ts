@@ -70,12 +70,12 @@ Deno.serve(async (req: Request) => {
     const midtransPayload = {
       transaction_details: {
         order_id: orderId,
-        gross_amount: 15000,
+        gross_amount: 25000,
       },
       item_details: [
         {
           id: "WARUNGCATAT-PRO-1M",
-          price: 15000,
+          price: 25000,
           quantity: 1,
           name: "WarungCatat Paket Pro (1 Bulan)",
         },

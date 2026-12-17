@@ -3,7 +3,7 @@
   const cfg = window.WARUNGCATAT_CONFIG || {};
 
   const state = {
-    tab: 'kasir', // 'kasir' | 'kasbon' | 'stok' | 'rekap'
+    tab: "kasir", // 'kasir' | 'kasbon' | 'stok' | 'rekap'
     isLoggedIn: false,
     loading: true,
     warung: null,
@@ -14,60 +14,64 @@
     kasbon_payments: [],
     stock_logs: [],
     cart: {}, // { productId: qty }
-    searchQuery: '',
-    categoryFilter: 'Semua',
-    kasbonFilter: 'aktif', // 'aktif' | 'jatuh_tempo' | 'lunas'
-    rekapPeriod: 'hari_ini', // 'hari_ini' | '7_hari' | 'bulan_ini'
-    stokSearch: '',
+    searchQuery: "",
+    categoryFilter: "Semua",
+    kasbonFilter: "aktif", // 'aktif' | 'jatuh_tempo' | 'lunas'
+    rekapPeriod: "hari_ini", // 'hari_ini' | '7_hari' | 'bulan_ini'
+    stokSearch: "",
     sheet: null, // active modal/bottom-sheet name
     sheetData: null,
   };
 
   // ---------- Helpers ----------
   function rp(num) {
-    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    return "Rp " + Number(num || 0).toLocaleString("id-ID");
   }
 
   function todayStr() {
-    return new Date().toISOString().split('T')[0];
+    return new Date().toISOString().split("T")[0];
   }
 
   function addDaysStr(days) {
     const d = new Date();
     d.setDate(d.getDate() + days);
-    return d.toISOString().split('T')[0];
+    return d.toISOString().split("T")[0];
   }
 
   function formatDateID(dateStr) {
-    if (!dateStr) return '-';
+    if (!dateStr) return "-";
     const d = new Date(dateStr);
-    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    return d.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   }
 
   function daysDiffFromToday(dateStr) {
     if (!dateStr) return 999;
     const today = new Date(todayStr());
-    const target = new Date(dateStr.split('T')[0]);
+    const target = new Date(dateStr.split("T")[0]);
     return Math.round((target - today) / 86400000);
   }
 
   function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  function showToast(message, type = 'success') {
-    const container = document.getElementById('toast-container');
+  function showToast(message, type = "success") {
+    const container = document.getElementById("toast-container");
     if (!container) return;
     const colors = {
-      success: 'bg-emerald-700 text-white',
-      warning: 'bg-amber-600 text-white',
-      error: 'bg-red-600 text-white',
+      success: "bg-emerald-700 text-white",
+      warning: "bg-amber-600 text-white",
+      error: "bg-red-600 text-white",
     };
-    const el = document.createElement('div');
+    const el = document.createElement("div");
     el.className = `toast-enter fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 max-w-[92vw] ${colors[type] || colors.success}`;
     el.textContent = message;
     container.appendChild(el);
@@ -110,7 +114,7 @@
 
   function getKasbonList() {
     return state.transactions
-      .filter((t) => t.payment_type === 'kasbon')
+      .filter((t) => t.payment_type === "kasbon")
       .map((t) => {
         const remaining = Math.max(0, t.total_amount - t.paid_amount);
         const diff = daysDiffFromToday(t.due_date);
@@ -122,8 +126,8 @@
         };
       })
       .sort((a, b) => {
-        if (a.status === 'lunas' && b.status !== 'lunas') return 1;
-        if (a.status !== 'lunas' && b.status === 'lunas') return -1;
+        if (a.status === "lunas" && b.status !== "lunas") return 1;
+        if (a.status !== "lunas" && b.status === "lunas") return -1;
         return a.diff - b.diff; // Terlambat paling atas
       });
   }
@@ -137,7 +141,9 @@
     state.loading = true;
     render();
     try {
-      const savedWid = preferredWarungId || localStorage.getItem('warungcatat_active_warung_id');
+      const savedWid =
+        preferredWarungId ||
+        localStorage.getItem("warungcatat_active_warung_id");
       const data = await window.WarungDB.getInitialData(savedWid);
       state.warung = data.warung;
       state.allWarungs = data.allWarungs || [data.warung];
@@ -147,14 +153,14 @@
       state.kasbon_payments = data.kasbon_payments;
       state.stock_logs = data.stock_logs;
       if (state.warung?.id) {
-        localStorage.setItem('warungcatat_active_warung_id', state.warung.id);
+        localStorage.setItem("warungcatat_active_warung_id", state.warung.id);
       }
-      if (localStorage.getItem('warungcatat_entered') === '1') {
+      if (localStorage.getItem("warungcatat_entered") === "1") {
         state.isLoggedIn = true;
       }
     } catch (err) {
       console.error(err);
-      showToast('Gagal memuat data: ' + err.message, 'error');
+      showToast("Gagal memuat data: " + err.message, "error");
     } finally {
       state.loading = false;
       render();
@@ -164,7 +170,7 @@
   // ---------- Actions ----------
   function enterApp() {
     state.isLoggedIn = true;
-    localStorage.setItem('warungcatat_entered', '1');
+    localStorage.setItem("warungcatat_entered", "1");
     render();
   }
 
@@ -188,7 +194,7 @@
 
     try {
       const tx = await window.WarungDB.createTransaction(state.warung.id, {
-        payment_type: 'tunai',
+        payment_type: "tunai",
         items,
       });
       // Update local state
@@ -198,10 +204,10 @@
         if (p) p.stock = Math.max(0, p.stock - item.qty);
       }
       state.cart = {};
-      showToast(`Tunai ${rp(total)} tersimpan!`, 'success');
+      showToast(`Tunai ${rp(total)} tersimpan!`, "success");
       render();
     } catch (err) {
-      showToast('Gagal menyimpan transaksi: ' + err.message, 'error');
+      showToast("Gagal menyimpan transaksi: " + err.message, "error");
     }
   }
 
@@ -210,24 +216,30 @@
     if (!items.length) return;
 
     const activeKasbonCount = state.transactions.filter(
-      (t) => t.payment_type === 'kasbon' && t.status !== 'lunas'
+      (t) => t.payment_type === "kasbon" && t.status !== "lunas",
     ).length;
 
-    if (state.warung?.plan !== 'pro' && activeKasbonCount >= (cfg.FREE_KASBON_LIMIT || 20)) {
-      showToast('Batas 20 kasbon aktif Paket Gratis tercapai. Upgrade ke Pro!', 'warning');
-      state.tab = 'rekap';
+    if (
+      state.warung?.plan !== "pro" &&
+      activeKasbonCount >= (cfg.FREE_KASBON_LIMIT || 20)
+    ) {
+      showToast(
+        "Batas 20 kasbon aktif Paket Gratis tercapai. Upgrade ke Pro!",
+        "warning",
+      );
+      state.tab = "rekap";
       render();
       return;
     }
 
-    state.sheet = 'kasbon_checkout';
+    state.sheet = "kasbon_checkout";
     state.sheetData = {
-      selectedCustomerId: state.customers[0]?.id || '',
-      newCustomerName: '',
-      newCustomerPhone: '',
+      selectedCustomerId: state.customers[0]?.id || "",
+      newCustomerName: "",
+      newCustomerPhone: "",
       isNewCustomer: state.customers.length === 0,
       dueDate: addDaysStr(7),
-      note: '',
+      note: "",
     };
     render();
   }
@@ -244,7 +256,7 @@
       if (sd.isNewCustomer || !customerId) {
         const name = sd.newCustomerName.trim();
         if (!name) {
-          showToast('Masukkan nama pelanggan kasbon', 'warning');
+          showToast("Masukkan nama pelanggan kasbon", "warning");
           return;
         }
         const created = await window.WarungDB.createCustomer(state.warung.id, {
@@ -256,7 +268,7 @@
       }
 
       const tx = await window.WarungDB.createTransaction(state.warung.id, {
-        payment_type: 'kasbon',
+        payment_type: "kasbon",
         customer_id: customerId,
         due_date: sd.dueDate || addDaysStr(7),
         note: sd.note.trim(),
@@ -272,10 +284,13 @@
       const cust = getCustomer(customerId);
       state.cart = {};
       state.sheet = null;
-      showToast(`Kasbon ${cust?.name || ''} ${rp(tx.total_amount)} dicatat!`, 'success');
+      showToast(
+        `Kasbon ${cust?.name || ""} ${rp(tx.total_amount)} dicatat!`,
+        "success",
+      );
       render();
     } catch (err) {
-      showToast('Gagal menyimpan kasbon: ' + err.message, 'error');
+      showToast("Gagal menyimpan kasbon: " + err.message, "error");
     }
   }
 
@@ -283,12 +298,12 @@
     const tx = state.transactions.find((t) => t.id === txId);
     if (!tx) return;
     const remaining = Math.max(0, tx.total_amount - tx.paid_amount);
-    state.sheet = 'pay_kasbon';
+    state.sheet = "pay_kasbon";
     state.sheetData = {
       txId,
       remaining,
       amount: remaining,
-      note: 'Cicilan / Pelunasan',
+      note: "Cicilan / Pelunasan",
     };
     render();
   }
@@ -307,7 +322,7 @@
         tx.status = updated.status;
       }
       state.kasbon_payments.unshift({
-        id: 'kp-' + Date.now(),
+        id: "kp-" + Date.now(),
         transaction_id: txId,
         amount: payAmt,
         note,
@@ -315,44 +330,49 @@
       });
       state.sheet = null;
       showToast(
-        updated.status === 'lunas' ? 'Kasbon LUNAS!' : `Cicilan ${rp(payAmt)} tercatat`,
-        'success'
+        updated.status === "lunas"
+          ? "Kasbon LUNAS!"
+          : `Cicilan ${rp(payAmt)} tercatat`,
+        "success",
       );
       render();
     } catch (err) {
-      showToast('Gagal mencatat pembayaran: ' + err.message, 'error');
+      showToast("Gagal mencatat pembayaran: " + err.message, "error");
     }
   }
 
   function sendWaReminder(tx) {
     const cust = getCustomer(tx.customer_id);
     const remaining = Math.max(0, tx.total_amount - tx.paid_amount);
-    const rawPhone = (cust?.phone || '').replace(/\D/g, '');
-    const waPhone = rawPhone.startsWith('0') ? '62' + rawPhone.slice(1) : rawPhone;
+    const rawPhone = (cust?.phone || "").replace(/\D/g, "");
+    const waPhone = rawPhone.startsWith("0")
+      ? "62" + rawPhone.slice(1)
+      : rawPhone;
 
-    const text = `Halo ${cust?.name || 'Ibu/Bapak'}, izin mengingatkan catatan belanja di *${state.warung?.name || 'WarungCatat'}* sebesar *${rp(remaining)}* (jatuh tempo ${formatDateID(tx.due_date)}). Terima kasih ya!`;
+    const text = `Halo ${cust?.name || "Ibu/Bapak"}, izin mengingatkan catatan belanja di *${state.warung?.name || "WarungCatat"}* sebesar *${rp(remaining)}* (jatuh tempo ${formatDateID(tx.due_date)}). Terima kasih ya!`;
     const url = waPhone
       ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
       : `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   }
 
   function openStockInSheet(productId) {
-    const prod = state.products.find((p) => p.id === productId) || state.products[0];
+    const prod =
+      state.products.find((p) => p.id === productId) || state.products[0];
     if (!prod) {
       openAddProductSheet();
       return;
     }
-    state.sheet = 'stock_in';
+    state.sheet = "stock_in";
     state.sheetData = {
       product_id: prod.id,
-      source_type: 'sales',
-      source_name: 'Sales Supplier',
+      source_type: "sales",
+      source_name: "Sales Supplier",
       qty_ordered: 10,
       qty_received: 10,
       buy_price: prod.buy_price,
       sell_price: prod.sell_price,
-      note: '',
+      note: "",
     };
     render();
   }
@@ -369,7 +389,7 @@
       const log = await window.WarungDB.recordStockIn(state.warung.id, {
         product_id: sd.product_id,
         source_type: sd.source_type,
-        source_name: sd.source_name.trim() || 'Sales',
+        source_name: sd.source_name.trim() || "Sales",
         qty_ordered: qtyOrdered,
         qty_received: qtyReceived,
         buy_price: buyPrice,
@@ -388,26 +408,29 @@
 
       const diff = qtyReceived - qtyOrdered;
       if (diff !== 0) {
-        showToast(`Stok masuk dicatat! Selisih ${diff > 0 ? '+' + diff : diff} dari pesanan.`, 'warning');
+        showToast(
+          `Stok masuk dicatat! Selisih ${diff > 0 ? "+" + diff : diff} dari pesanan.`,
+          "warning",
+        );
       } else {
-        showToast('Barang masuk & harga modal (HPP) diperbarui!', 'success');
+        showToast("Barang masuk & harga modal (HPP) diperbarui!", "success");
       }
       render();
     } catch (err) {
-      showToast('Gagal mencatat barang masuk: ' + err.message, 'error');
+      showToast("Gagal mencatat barang masuk: " + err.message, "error");
     }
   }
 
   function openAddProductSheet() {
-    state.sheet = 'add_product';
+    state.sheet = "add_product";
     state.sheetData = {
-      name: '',
-      category: 'Sembako',
-      buy_price: '',
-      sell_price: '',
+      name: "",
+      category: "Sembako",
+      buy_price: "",
+      sell_price: "",
       stock: 10,
       min_stock: 3,
-      unit: 'pcs',
+      unit: "pcs",
     };
     render();
   }
@@ -424,20 +447,20 @@
         sell_price: Number(sd.sell_price || 0),
         stock: Number(sd.stock || 0),
         min_stock: Number(sd.min_stock || 3),
-        unit: sd.unit.trim() || 'pcs',
+        unit: sd.unit.trim() || "pcs",
       });
       state.products.push(created);
       state.sheet = null;
-      showToast(`Produk "${created.name}" ditambahkan!`, 'success');
+      showToast(`Produk "${created.name}" ditambahkan!`, "success");
       render();
     } catch (err) {
-      showToast('Gagal menambah barang: ' + err.message, 'error');
+      showToast("Gagal menambah barang: " + err.message, "error");
     }
   }
 
   async function handleMidtransUpgrade() {
     try {
-      showToast('Menyiapkan Midtrans Sandbox...', 'success');
+      showToast("Menyiapkan Midtrans Sandbox...", "success");
       const res = await window.WarungDB.requestMidtransSnap(state.warung);
 
       // Jika sudah ada token Snap asli dari Edge Function & Snap.js termuat
@@ -445,32 +468,37 @@
         window.snap.pay(res.token, {
           onSuccess: async () => {
             await window.WarungDB.activateProPlan(state.warung.id);
-            state.warung.plan = 'pro';
+            state.warung.plan = "pro";
             state.sheet = null;
-            showToast('Pembayaran Sandbox berhasil! Paket Pro aktif.', 'success');
+            showToast(
+              "Pembayaran Sandbox berhasil! Paket Pro aktif.",
+              "success",
+            );
             render();
           },
           onPending: () => {
-            showToast('Menunggu penyelesaian pembayaran Sandbox...', 'warning');
+            showToast("Menunggu penyelesaian pembayaran Sandbox...", "warning");
           },
           onError: () => {
-            showToast('Simulasi pembayaran dibatalkan/gagal.', 'error');
+            showToast("Simulasi pembayaran dibatalkan/gagal.", "error");
           },
           onClose: () => {
-            showToast('Jendela Midtrans ditutup.', 'warning');
+            showToast("Jendela Midtrans ditutup.", "warning");
           },
         });
         return;
       }
 
       // Jika dalam mode preview lokal atau Server Key Midtrans belum diisi
-      state.sheet = 'midtrans_sim';
+      state.sheet = "midtrans_sim";
       state.sheetData = {
-        reason: res?.error || 'Mode Simulasi Sandbox (isi MIDTRANS_SERVER_KEY di Supabase untuk Snap popup langsung)',
+        reason:
+          res?.error ||
+          "Mode Simulasi Sandbox (isi MIDTRANS_SERVER_KEY di Supabase untuk Snap popup langsung)",
       };
       render();
     } catch (err) {
-      state.sheet = 'midtrans_sim';
+      state.sheet = "midtrans_sim";
       state.sheetData = { reason: err.message };
       render();
     }
@@ -479,24 +507,32 @@
   async function confirmSimulatedPro() {
     try {
       await window.WarungDB.activateProPlan(state.warung.id);
-      state.warung.plan = 'pro';
+      state.warung.plan = "pro";
       state.sheet = null;
-      showToast('Simulasi Midtrans sukses! Paket Pro aktif 30 hari.', 'success');
+      showToast(
+        "Simulasi Midtrans sukses! Paket Pro aktif 30 hari.",
+        "success",
+      );
       render();
     } catch (err) {
-      showToast('Gagal aktivasi Pro: ' + err.message, 'error');
+      showToast("Gagal aktivasi Pro: " + err.message, "error");
     }
   }
 
   function exportCsv() {
-    if (state.warung?.plan !== 'pro') {
-      showToast('Ekspor laporan tersedia di Paket Pro (Rp 15.000/bln).', 'warning');
+    if (state.warung?.plan !== "pro") {
+      showToast(
+        "Ekspor laporan tersedia di Paket Pro (Rp 25.000/bln).",
+        "warning",
+      );
       return;
     }
-    const rows = [['Tanggal', 'Jenis', 'Status', 'Total', 'Modal_HPP', 'Laba_Bersih']];
+    const rows = [
+      ["Tanggal", "Jenis", "Status", "Total", "Modal_HPP", "Laba_Bersih"],
+    ];
     state.transactions.forEach((t) => {
       rows.push([
-        t.created_at.split('T')[0],
+        t.created_at.split("T")[0],
         t.payment_type,
         t.status,
         t.total_amount,
@@ -504,13 +540,13 @@
         t.total_amount - t.total_hpp,
       ]);
     });
-    const csv = rows.map((r) => r.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
+    const csv = rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `rekap-warungcatat-${todayStr()}.csv`;
     a.click();
-    showToast('Laporan CSV berhasil diunduh!', 'success');
+    showToast("Laporan CSV berhasil diunduh!", "success");
   }
 
   // ---------- Render Screens ----------
@@ -519,8 +555,8 @@
       <div class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-emerald-700 via-emerald-700 to-emerald-900 text-white">
         <div class="pt-6">
           <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold mb-6">
-            <span class="w-2 h-2 rounded-full ${window.WarungDB.isCloud ? 'bg-emerald-300' : 'bg-amber-300'}"></span>
-            ${window.WarungDB.isCloud ? 'Terhubung Cloud Supabase' : 'Mode Preview Lokal (Siap Demo)'}
+            <span class="w-2 h-2 rounded-full ${window.WarungDB.isCloud ? "bg-emerald-300" : "bg-amber-300"}"></span>
+            ${window.WarungDB.isCloud ? "Terhubung Cloud Supabase" : "Mode Preview Lokal (Siap Demo)"}
           </div>
           <h1 class="text-3xl font-extrabold tracking-tight mb-2">WarungCatat</h1>
           <p class="text-emerald-100 text-base leading-relaxed">
@@ -531,8 +567,8 @@
         <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl space-y-4 my-6">
           <div>
             <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Profil Warung Aktif</p>
-            <h2 class="text-xl font-bold">${escapeHtml(state.warung?.name || 'Warung Berkah Ibu Ani')}</h2>
-            <p class="text-sm text-slate-500">Pemilik: ${escapeHtml(state.warung?.owner_name || 'Ibu Ani')} • Paket ${state.warung?.plan === 'pro' ? 'PRO' : 'Gratis'}</p>
+            <h2 class="text-xl font-bold">${escapeHtml(state.warung?.name || "Warung Berkah Ibu Ani")}</h2>
+            <p class="text-sm text-slate-500">Pemilik: ${escapeHtml(state.warung?.owner_name || "Ibu Ani")} • Paket ${state.warung?.plan === "pro" ? "PRO" : "Gratis"}</p>
           </div>
 
           <button id="btn-enter-app" class="touch-btn-lg w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-2xl py-3.5 shadow-md flex items-center justify-center gap-2">
@@ -553,19 +589,19 @@
   }
 
   function renderHeader() {
-    const isPro = state.warung?.plan === 'pro';
+    const isPro = state.warung?.plan === "pro";
     return `
       <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-base text-slate-900 truncate">${escapeHtml(state.warung?.name || 'WarungCatat')}</h1>
-            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${isPro ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-              ${isPro ? 'PRO' : 'GRATIS'}
+            <h1 class="font-extrabold text-base text-slate-900 truncate">${escapeHtml(state.warung?.name || "WarungCatat")}</h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${isPro ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">
+              ${isPro ? "PRO" : "GRATIS"}
             </span>
           </div>
           <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
-            <span class="w-1.5 h-1.5 rounded-full ${window.WarungDB.isCloud ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
-            ${window.WarungDB.isCloud ? 'Supabase Cloud' : 'Preview Lokal'}
+            <span class="w-1.5 h-1.5 rounded-full ${window.WarungDB.isCloud ? "bg-emerald-500" : "bg-amber-500"}"></span>
+            ${window.WarungDB.isCloud ? "Supabase Cloud" : "Preview Lokal"}
           </p>
         </div>
         <button id="btn-header-switch" class="touch-target px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
@@ -576,10 +612,17 @@
   }
 
   function renderKasirTab() {
-    const categories = ['Semua', 'Sembako', 'Minuman', 'Mie & Snack', 'Lainnya'];
+    const categories = [
+      "Semua",
+      "Sembako",
+      "Minuman",
+      "Mie & Snack",
+      "Lainnya",
+    ];
     const q = state.searchQuery.trim().toLowerCase();
     const filtered = state.products.filter((p) => {
-      const matchCat = state.categoryFilter === 'Semua' || p.category === state.categoryFilter;
+      const matchCat =
+        state.categoryFilter === "Semua" || p.category === state.categoryFilter;
       const matchQ = !q || p.name.toLowerCase().includes(q);
       return matchCat && matchQ;
     });
@@ -587,7 +630,7 @@
     const totals = getCartTotals();
 
     return `
-      <div class="p-4 space-y-3 ${totals.count > 0 ? 'pb-44' : 'pb-24'}">
+      <div class="p-4 space-y-3 ${totals.count > 0 ? "pb-44" : "pb-24"}">
         <!-- Pencarian Cepat (1 Tangan) -->
         <div class="relative">
           <input
@@ -608,10 +651,12 @@
             .map((cat) => {
               const active = state.categoryFilter === cat;
               return `<button data-cat="${cat}" class="cat-chip shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${
-                active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200'
+                active
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "bg-white text-slate-700 border border-slate-200"
               }">${cat}</button>`;
             })
-            .join('')}
+            .join("")}
         </div>
 
         <!-- Daftar Produk Sentuh Sekali -->
@@ -628,12 +673,14 @@
                     const isLow = p.stock <= p.min_stock;
                     return `
                       <div class="product-card bg-white rounded-2xl p-3.5 border ${
-                        qty > 0 ? 'border-emerald-500 ring-1 ring-emerald-500 bg-emerald-50/30' : 'border-slate-200'
+                        qty > 0
+                          ? "border-emerald-500 ring-1 ring-emerald-500 bg-emerald-50/30"
+                          : "border-slate-200"
                       } shadow-sm flex items-center justify-between gap-3">
                         <div class="min-w-0 flex-1 cursor-pointer tap-add-prod" data-id="${p.id}">
                           <div class="flex items-center gap-2">
                             <p class="font-bold text-slate-900 text-sm truncate">${escapeHtml(p.name)}</p>
-                            ${isLow ? `<span class="shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded">Sisa ${p.stock}</span>` : ''}
+                            ${isLow ? `<span class="shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded">Sisa ${p.stock}</span>` : ""}
                           </div>
                           <div class="flex items-center gap-2 mt-1">
                             <span class="text-emerald-700 font-extrabold text-base tabular-nums">${rp(p.sell_price)}</span>
@@ -653,7 +700,7 @@
                       </div>
                     `;
                   })
-                  .join('')
+                  .join("")
           }
         </div>
       </div>
@@ -680,21 +727,22 @@
           </div>
         </div>
       `
-          : ''
+          : ""
       }
     `;
   }
 
   function renderKasbonTab() {
     const list = getKasbonList();
-    const activeList = list.filter((t) => t.status !== 'lunas');
+    const activeList = list.filter((t) => t.status !== "lunas");
     const overdueList = activeList.filter((t) => t.diff <= 0);
     const totalPiutang = activeList.reduce((s, t) => s + t.remaining, 0);
 
     const displayed = list.filter((t) => {
-      if (state.kasbonFilter === 'aktif') return t.status !== 'lunas';
-      if (state.kasbonFilter === 'jatuh_tempo') return t.status !== 'lunas' && t.diff <= 2;
-      if (state.kasbonFilter === 'lunas') return t.status === 'lunas';
+      if (state.kasbonFilter === "aktif") return t.status !== "lunas";
+      if (state.kasbonFilter === "jatuh_tempo")
+        return t.status !== "lunas" && t.diff <= 2;
+      if (state.kasbonFilter === "lunas") return t.status === "lunas";
       return true;
     });
 
@@ -707,26 +755,32 @@
             <p class="text-lg font-extrabold text-slate-900 tabular-nums mt-1">${rp(totalPiutang)}</p>
             <p class="text-[11px] text-slate-400 mt-0.5">${activeList.length} catatan belum lunas</p>
           </div>
-          <div class="rounded-2xl p-3.5 border ${overdueList.length > 0 ? 'bg-red-50 border-red-200' : 'bg-emerald-50 border-emerald-200'}">
-            <p class="text-xs font-semibold ${overdueList.length > 0 ? 'text-red-700' : 'text-emerald-700'}">Perlu Ditagih</p>
-            <p class="text-lg font-extrabold ${overdueList.length > 0 ? 'text-red-700' : 'text-emerald-700'} tabular-nums mt-1">${overdueList.length} Orang</p>
-            <p class="text-[11px] ${overdueList.length > 0 ? 'text-red-600' : 'text-emerald-600'} mt-0.5">Jatuh tempo / terlambat</p>
+          <div class="rounded-2xl p-3.5 border ${overdueList.length > 0 ? "bg-red-50 border-red-200" : "bg-emerald-50 border-emerald-200"}">
+            <p class="text-xs font-semibold ${overdueList.length > 0 ? "text-red-700" : "text-emerald-700"}">Perlu Ditagih</p>
+            <p class="text-lg font-extrabold ${overdueList.length > 0 ? "text-red-700" : "text-emerald-700"} tabular-nums mt-1">${overdueList.length} Orang</p>
+            <p class="text-[11px] ${overdueList.length > 0 ? "text-red-600" : "text-emerald-600"} mt-0.5">Jatuh tempo / terlambat</p>
           </div>
         </div>
 
         <!-- Filter Cepat -->
         <div class="flex gap-2">
           ${[
-            { key: 'aktif', label: `Belum Lunas (${activeList.length})` },
-            { key: 'jatuh_tempo', label: `Jatuh Tempo (${overdueList.length})` },
-            { key: 'lunas', label: 'Sudah Lunas' },
+            { key: "aktif", label: `Belum Lunas (${activeList.length})` },
+            {
+              key: "jatuh_tempo",
+              label: `Jatuh Tempo (${overdueList.length})`,
+            },
+            { key: "lunas", label: "Sudah Lunas" },
           ]
             .map(
-              (f) => `<button data-kfilter="${f.key}" class="kfilter-btn flex-1 py-2.5 px-2 rounded-xl text-xs font-bold ${
-                state.kasbonFilter === f.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'
-              }">${f.label}</button>`
+              (f) =>
+                `<button data-kfilter="${f.key}" class="kfilter-btn flex-1 py-2.5 px-2 rounded-xl text-xs font-bold ${
+                  state.kasbonFilter === f.key
+                    ? "bg-slate-900 text-white"
+                    : "bg-white text-slate-600 border border-slate-200"
+                }">${f.label}</button>`,
             )
-            .join('')}
+            .join("")}
         </div>
 
         <!-- Daftar Kasbon -->
@@ -738,30 +792,32 @@
                  </div>`
               : displayed
                   .map((t) => {
-                    let badgeClass = 'bg-slate-100 text-slate-700';
+                    let badgeClass = "bg-slate-100 text-slate-700";
                     let badgeText = `Tempo ${formatDateID(t.due_date)}`;
-                    if (t.status === 'lunas') {
-                      badgeClass = 'bg-emerald-100 text-emerald-800';
-                      badgeText = 'LUNAS';
+                    if (t.status === "lunas") {
+                      badgeClass = "bg-emerald-100 text-emerald-800";
+                      badgeText = "LUNAS";
                     } else if (t.diff < 0) {
-                      badgeClass = 'bg-red-100 text-red-700';
+                      badgeClass = "bg-red-100 text-red-700";
                       badgeText = `Terlambat ${Math.abs(t.diff)} hari`;
                     } else if (t.diff === 0) {
-                      badgeClass = 'bg-amber-100 text-amber-800';
-                      badgeText = 'Jatuh Tempo Hari Ini';
+                      badgeClass = "bg-amber-100 text-amber-800";
+                      badgeText = "Jatuh Tempo Hari Ini";
                     } else if (t.diff <= 2) {
-                      badgeClass = 'bg-amber-50 text-amber-700';
+                      badgeClass = "bg-amber-50 text-amber-700";
                       badgeText = `${t.diff} hari lagi`;
                     }
 
-                    const itemsSummary = (t.items || []).map((i) => `${i.product_name} (${i.qty})`).join(', ');
+                    const itemsSummary = (t.items || [])
+                      .map((i) => `${i.product_name} (${i.qty})`)
+                      .join(", ");
 
                     return `
-                      <div class="bg-white rounded-2xl p-4 border ${t.status !== 'lunas' && t.diff < 0 ? 'border-red-300' : 'border-slate-200'} shadow-sm space-y-3">
+                      <div class="bg-white rounded-2xl p-4 border ${t.status !== "lunas" && t.diff < 0 ? "border-red-300" : "border-slate-200"} shadow-sm space-y-3">
                         <div class="flex items-start justify-between gap-2">
                           <div>
-                            <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(t.customer?.name || 'Pelanggan')}</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(itemsSummary || t.note || 'Belanja warung')}</p>
+                            <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(t.customer?.name || "Pelanggan")}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(itemsSummary || t.note || "Belanja warung")}</p>
                           </div>
                           <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${badgeText}</span>
                         </div>
@@ -778,7 +834,7 @@
                         </div>
 
                         ${
-                          t.status !== 'lunas'
+                          t.status !== "lunas"
                             ? `<div class="grid grid-cols-2 gap-2">
                                  <button data-tx="${t.id}" class="btn-pay-kasbon touch-target bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl py-2.5">
                                    Bayar / Cicil
@@ -787,12 +843,12 @@
                                    Tagih via WA
                                  </button>
                                </div>`
-                            : ''
+                            : ""
                         }
                       </div>
                     `;
                   })
-                  .join('')
+                  .join("")
           }
         </div>
       </div>
@@ -802,7 +858,9 @@
   function renderStokTab() {
     const lowStock = getLowStockProducts();
     const q = state.stokSearch.trim().toLowerCase();
-    const filtered = state.products.filter((p) => !q || p.name.toLowerCase().includes(q));
+    const filtered = state.products.filter(
+      (p) => !q || p.name.toLowerCase().includes(q),
+    );
 
     return `
       <div class="p-4 pb-24 space-y-4">
@@ -820,9 +878,9 @@
           lowStock.length > 0
             ? `<div class="bg-red-50 border border-red-200 rounded-2xl p-3.5">
                  <p class="text-xs font-extrabold text-red-800">Peringatan Stok Menipis (${lowStock.length} barang)</p>
-                 <p class="text-xs text-red-700 mt-1">${lowStock.map((p) => `${escapeHtml(p.name)} (${p.stock})`).join(' • ')}</p>
+                 <p class="text-xs text-red-700 mt-1">${lowStock.map((p) => `${escapeHtml(p.name)} (${p.stock})`).join(" • ")}</p>
                </div>`
-            : ''
+            : ""
         }
 
         <!-- Pencarian Stok -->
@@ -841,17 +899,17 @@
               const isLow = p.stock <= p.min_stock;
               const margin = p.sell_price - p.buy_price;
               return `
-                <div class="bg-white rounded-2xl p-3.5 border ${isLow ? 'border-red-300' : 'border-slate-200'} shadow-sm flex items-center justify-between gap-3">
+                <div class="bg-white rounded-2xl p-3.5 border ${isLow ? "border-red-300" : "border-slate-200"} shadow-sm flex items-center justify-between gap-3">
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
                       <p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</p>
-                      ${isLow ? `<span class="px-1.5 py-0.5 bg-red-100 text-red-700 text-[10px] font-bold rounded">Menipis</span>` : ''}
+                      ${isLow ? `<span class="px-1.5 py-0.5 bg-red-100 text-red-700 text-[10px] font-bold rounded">Menipis</span>` : ""}
                     </div>
                     <p class="text-xs text-slate-500 mt-1 tabular-nums">
                       Modal/HPP: <b class="text-slate-700">${rp(p.buy_price)}</b> • Jual: <b class="text-emerald-700">${rp(p.sell_price)}</b>
                     </p>
                     <p class="text-[11px] text-slate-400 mt-0.5 tabular-nums">
-                      Stok: <b class="${isLow ? 'text-red-600' : 'text-slate-700'}">${p.stock} ${escapeHtml(p.unit)}</b> • Untung/item: ${rp(margin)}
+                      Stok: <b class="${isLow ? "text-red-600" : "text-slate-700"}">${p.stock} ${escapeHtml(p.unit)}</b> • Untung/item: ${rp(margin)}
                     </p>
                   </div>
                   <button data-pid="${p.id}" class="btn-item-stock-in touch-target shrink-0 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl">
@@ -860,7 +918,7 @@
                 </div>
               `;
             })
-            .join('')}
+            .join("")}
         </div>
 
         <!-- Riwayat Cek Barang Masuk dari Sales/Pasar -->
@@ -872,24 +930,28 @@
               : state.stock_logs
                   .slice(0, 8)
                   .map((log) => {
-                    const prod = state.products.find((p) => p.id === log.product_id);
+                    const prod = state.products.find(
+                      (p) => p.id === log.product_id,
+                    );
                     const diff = log.qty_received - log.qty_ordered;
                     return `
                       <div class="bg-white rounded-xl p-3 border border-slate-200 text-xs space-y-1">
                         <div class="flex items-center justify-between">
-                          <span class="font-bold text-slate-800">${escapeHtml(prod?.name || 'Barang')}</span>
+                          <span class="font-bold text-slate-800">${escapeHtml(prod?.name || "Barang")}</span>
                           <span class="px-2 py-0.5 rounded-full font-bold ${
-                            diff === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                            diff === 0
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-red-100 text-red-700"
                           }">
-                            ${diff === 0 ? 'Sesuai Pesanan' : `Selisih ${diff > 0 ? '+' + diff : diff}`}
+                            ${diff === 0 ? "Sesuai Pesanan" : `Selisih ${diff > 0 ? "+" + diff : diff}`}
                           </span>
                         </div>
                         <p class="text-slate-500">${escapeHtml(log.source_name)} • Pesan ${log.qty_ordered}, Datang ${log.qty_received} • Modal ${rp(log.buy_price)}</p>
-                        ${log.note ? `<p class="text-amber-700 italic">"${escapeHtml(log.note)}"</p>` : ''}
+                        ${log.note ? `<p class="text-amber-700 italic">"${escapeHtml(log.note)}"</p>` : ""}
                       </div>
                     `;
                   })
-                  .join('')
+                  .join("")
           }
         </div>
       </div>
@@ -898,12 +960,13 @@
 
   function renderRekapTab() {
     const today = todayStr();
-    const isPro = state.warung?.plan === 'pro';
+    const isPro = state.warung?.plan === "pro";
 
     const filteredTx = state.transactions.filter((t) => {
-      const txDate = t.created_at.split('T')[0];
-      if (state.rekapPeriod === 'hari_ini') return txDate === today;
-      if (state.rekapPeriod === '7_hari') return daysDiffFromToday(txDate) >= -6;
+      const txDate = t.created_at.split("T")[0];
+      if (state.rekapPeriod === "hari_ini") return txDate === today;
+      if (state.rekapPeriod === "7_hari")
+        return daysDiffFromToday(txDate) >= -6;
       return true; // bulan ini / semua
     });
 
@@ -911,17 +974,17 @@
     const totalHpp = filteredTx.reduce((s, t) => s + t.total_hpp, 0);
     const labaBersih = totalOmzet - totalHpp;
     const omzetTunai = filteredTx
-      .filter((t) => t.payment_type === 'tunai')
+      .filter((t) => t.payment_type === "tunai")
       .reduce((s, t) => s + t.total_amount, 0);
     const omzetKasbon = filteredTx
-      .filter((t) => t.payment_type === 'kasbon')
+      .filter((t) => t.payment_type === "kasbon")
       .reduce((s, t) => s + t.total_amount, 0);
 
     const cicilanMasuk = state.kasbon_payments
       .filter((kp) => {
-        const d = kp.created_at.split('T')[0];
-        if (state.rekapPeriod === 'hari_ini') return d === today;
-        if (state.rekapPeriod === '7_hari') return daysDiffFromToday(d) >= -6;
+        const d = kp.created_at.split("T")[0];
+        if (state.rekapPeriod === "hari_ini") return d === today;
+        if (state.rekapPeriod === "7_hari") return daysDiffFromToday(d) >= -6;
         return true;
       })
       .reduce((s, kp) => s + kp.amount, 0);
@@ -933,16 +996,19 @@
         <!-- Filter Periode -->
         <div class="flex gap-2">
           ${[
-            { key: 'hari_ini', label: 'Hari Ini', pro: false },
-            { key: '7_hari', label: '7 Hari', pro: false },
-            { key: 'bulan_ini', label: 'Bulan Ini (Pro)', pro: true },
+            { key: "hari_ini", label: "Hari Ini", pro: false },
+            { key: "7_hari", label: "7 Hari", pro: false },
+            { key: "bulan_ini", label: "Bulan Ini (Pro)", pro: true },
           ]
             .map(
-              (p) => `<button data-rperiod="${p.key}" class="rperiod-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold ${
-                state.rekapPeriod === p.key ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-200'
-              }">${p.label}</button>`
+              (p) =>
+                `<button data-rperiod="${p.key}" class="rperiod-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold ${
+                  state.rekapPeriod === p.key
+                    ? "bg-emerald-600 text-white"
+                    : "bg-white text-slate-700 border border-slate-200"
+                }">${p.label}</button>`,
             )
-            .join('')}
+            .join("")}
         </div>
 
         <!-- Kartu Utama Laba Bersih dari HPP -->
@@ -950,7 +1016,7 @@
           <div class="flex items-center justify-between">
             <p class="text-xs font-semibold text-emerald-100 uppercase tracking-wider">Estimasi Laba Bersih (Omzet − HPP)</p>
             <button id="btn-export-csv" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">
-              ↓ Ekspor CSV ${isPro ? '' : '🔒'}
+              ↓ Ekspor CSV ${isPro ? "" : "🔒"}
             </button>
           </div>
           <p class="text-3xl font-extrabold tabular-nums">${rp(labaBersih)}</p>
@@ -988,16 +1054,16 @@
         </div>
 
         <!-- Paket Langganan & Simulasi Midtrans Sandbox -->
-        <div class="bg-white rounded-2xl p-4 border ${isPro ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200'} shadow-sm space-y-3">
+        <div class="bg-white rounded-2xl p-4 border ${isPro ? "border-amber-300 bg-amber-50/40" : "border-slate-200"} shadow-sm space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider ${isPro ? 'text-amber-700' : 'text-emerald-700'}">
-                ${isPro ? '★ Paket Pro Aktif' : 'Paket Saat Ini: Gratis'}
+              <span class="text-[11px] font-extrabold uppercase tracking-wider ${isPro ? "text-amber-700" : "text-emerald-700"}">
+                ${isPro ? "★ Paket Pro Aktif" : "Paket Saat Ini: Gratis"}
               </span>
               <h3 class="font-extrabold text-base text-slate-900 mt-0.5">
-                WarungCatat Pro — Rp 15.000<span class="text-xs font-medium text-slate-500">/bulan</span>
+                WarungCatat Pro — Rp 25.000<span class="text-xs font-medium text-slate-500">/bulan</span>
               </h3>
-              <p class="text-xs text-slate-500 mt-0.5">Setara Rp 500/hari untuk rekap bulanan, ekspor CSV/Excel, dan kasbon tanpa batas.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Kurang dari Rp 850/hari untuk rekap bulanan, ekspor CSV/Excel, dan kasbon tanpa batas.</p>
             </div>
           </div>
 
@@ -1022,14 +1088,34 @@
   }
 
   function renderBottomNav() {
-    const overdueCount = getKasbonList().filter((t) => t.status !== 'lunas' && t.diff <= 0).length;
+    const overdueCount = getKasbonList().filter(
+      (t) => t.status !== "lunas" && t.diff <= 0,
+    ).length;
     const lowStockCount = getLowStockProducts().length;
 
     const tabs = [
-      { id: 'kasir', label: 'Kasir', icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z' },
-      { id: 'kasbon', label: 'Kasbon', badge: overdueCount, icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
-      { id: 'stok', label: 'Stok & Sales', badge: lowStockCount, icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
-      { id: 'rekap', label: 'Rekap & Pro', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+      {
+        id: "kasir",
+        label: "Kasir",
+        icon: "M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z",
+      },
+      {
+        id: "kasbon",
+        label: "Kasbon",
+        badge: overdueCount,
+        icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
+      },
+      {
+        id: "stok",
+        label: "Stok & Sales",
+        badge: lowStockCount,
+        icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4",
+      },
+      {
+        id: "rekap",
+        label: "Rekap & Pro",
+        icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+      },
     ];
 
     return `
@@ -1039,32 +1125,34 @@
             const active = state.tab === t.id;
             return `
               <button data-tab="${t.id}" class="nav-tab-btn relative flex flex-col items-center justify-center gap-1 ${
-                active ? 'text-emerald-700 font-extrabold' : 'text-slate-500 font-semibold'
+                active
+                  ? "text-emerald-700 font-extrabold"
+                  : "text-slate-500 font-semibold"
               }">
                 <div class="relative">
                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="${active ? '2.3' : '1.8'}" d="${t.icon}"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="${active ? "2.3" : "1.8"}" d="${t.icon}"/>
                   </svg>
                   ${
                     t.badge > 0
                       ? `<span class="absolute -top-1.5 -right-2.5 bg-red-600 text-white text-[10px] font-bold px-1.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center">${t.badge}</span>`
-                      : ''
+                      : ""
                   }
                 </div>
                 <span class="text-[11px]">${t.label}</span>
               </button>
             `;
           })
-          .join('')}
+          .join("")}
       </nav>
     `;
   }
 
   function renderActiveSheet() {
-    if (!state.sheet) return '';
-    let content = '';
+    if (!state.sheet) return "";
+    let content = "";
 
-    if (state.sheet === 'kasbon_checkout') {
+    if (state.sheet === "kasbon_checkout") {
       const sd = state.sheetData;
       const totals = getCartTotals();
       content = `
@@ -1080,14 +1168,19 @@
             <div class="flex flex-wrap gap-2">
               ${state.customers
                 .map((c) => {
-                  const active = !sd.isNewCustomer && sd.selectedCustomerId === c.id;
+                  const active =
+                    !sd.isNewCustomer && sd.selectedCustomerId === c.id;
                   return `<button type="button" data-cid="${c.id}" class="pick-cust-chip px-3 py-2 rounded-xl text-xs font-bold border ${
-                    active ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'
+                    active
+                      ? "bg-amber-500 text-white border-amber-500"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
                   }">${escapeHtml(c.name)}</button>`;
                 })
-                .join('')}
+                .join("")}
               <button type="button" id="btn-toggle-new-cust" class="px-3 py-2 rounded-xl text-xs font-bold border ${
-                sd.isNewCustomer ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-emerald-700 border-emerald-300'
+                sd.isNewCustomer
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-emerald-700 border-emerald-300"
               }">+ Pelanggan Baru</button>
             </div>
           </div>
@@ -1098,7 +1191,7 @@
                    <input id="input-new-cust-name" type="text" required value="${escapeHtml(sd.newCustomerName)}" placeholder="Nama pelanggan (mis: Bu Rina RT 02)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
                    <input id="input-new-cust-phone" type="tel" value="${escapeHtml(sd.newCustomerPhone)}" placeholder="No. WhatsApp (opsional, mis: 0812...)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
                  </div>`
-              : ''
+              : ""
           }
 
           <!-- Pilih Cepat Jatuh Tempo -->
@@ -1106,18 +1199,20 @@
             <label class="text-xs font-bold text-slate-600">Jatuh Tempo Bayar:</label>
             <div class="grid grid-cols-3 gap-2">
               ${[
-                { label: 'Besok', days: 1 },
-                { label: '3 Hari', days: 3 },
-                { label: '7 Hari', days: 7 },
+                { label: "Besok", days: 1 },
+                { label: "3 Hari", days: 3 },
+                { label: "7 Hari", days: 7 },
               ]
                 .map((d) => {
                   const val = addDaysStr(d.days);
                   const active = sd.dueDate === val;
                   return `<button type="button" data-due="${val}" class="pick-due-btn py-2 rounded-xl text-xs font-bold border ${
-                    active ? 'bg-amber-100 border-amber-500 text-amber-900' : 'bg-white border-slate-200 text-slate-600'
+                    active
+                      ? "bg-amber-100 border-amber-500 text-amber-900"
+                      : "bg-white border-slate-200 text-slate-600"
                   }">${d.label}</button>`;
                 })
-                .join('')}
+                .join("")}
             </div>
             <input id="input-due-date" type="date" value="${sd.dueDate}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm" />
           </div>
@@ -1127,7 +1222,7 @@
           </button>
         </form>
       `;
-    } else if (state.sheet === 'pay_kasbon') {
+    } else if (state.sheet === "pay_kasbon") {
       const sd = state.sheetData;
       content = `
         <form id="form-pay-kasbon" class="space-y-4">
@@ -1149,7 +1244,7 @@
           </button>
         </form>
       `;
-    } else if (state.sheet === 'stock_in') {
+    } else if (state.sheet === "stock_in") {
       const sd = state.sheetData;
       const diff = Number(sd.qty_received || 0) - Number(sd.qty_ordered || 0);
       const margin = Number(sd.sell_price || 0) - Number(sd.buy_price || 0);
@@ -1165,8 +1260,11 @@
             <label class="text-xs font-bold text-slate-600">Pilih Barang</label>
             <select id="si-product" class="w-full mt-1 bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
               ${state.products
-                .map((p) => `<option value="${p.id}" ${p.id === sd.product_id ? 'selected' : ''}>${escapeHtml(p.name)} (Stok: ${p.stock})</option>`)
-                .join('')}
+                .map(
+                  (p) =>
+                    `<option value="${p.id}" ${p.id === sd.product_id ? "selected" : ""}>${escapeHtml(p.name)} (Stok: ${p.stock})</option>`,
+                )
+                .join("")}
             </select>
           </div>
 
@@ -1174,8 +1272,8 @@
             <div>
               <label class="text-xs font-bold text-slate-600">Sumber</label>
               <select id="si-source-type" class="w-full mt-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                <option value="sales" ${sd.source_type === 'sales' ? 'selected' : ''}>Sales Antar</option>
-                <option value="pasar" ${sd.source_type === 'pasar' ? 'selected' : ''}>Belanja Pasar</option>
+                <option value="sales" ${sd.source_type === "sales" ? "selected" : ""}>Sales Antar</option>
+                <option value="pasar" ${sd.source_type === "pasar" ? "selected" : ""}>Belanja Pasar</option>
               </select>
             </div>
             <div>
@@ -1196,9 +1294,11 @@
           </div>
 
           <div id="si-diff-banner" class="px-3 py-2 rounded-xl text-xs font-bold ${
-            diff === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700 border border-red-200'
+            diff === 0
+              ? "bg-emerald-50 text-emerald-700"
+              : "bg-red-50 text-red-700 border border-red-200"
           }">
-            ${diff === 0 ? '✓ Jumlah barang datang sesuai pesanan' : `⚠ Selisih ${diff > 0 ? '+' + diff : diff} dari pesanan!`}
+            ${diff === 0 ? "✓ Jumlah barang datang sesuai pesanan" : `⚠ Selisih ${diff > 0 ? "+" + diff : diff} dari pesanan!`}
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -1220,7 +1320,7 @@
           </button>
         </form>
       `;
-    } else if (state.sheet === 'add_product') {
+    } else if (state.sheet === "add_product") {
       const sd = state.sheetData;
       content = `
         <form id="form-add-product" class="space-y-3.5">
@@ -1231,7 +1331,7 @@
           <input id="ap-name" type="text" required value="${escapeHtml(sd.name)}" placeholder="Nama barang (mis: Kecap Bango 135ml)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
           <div class="grid grid-cols-2 gap-2">
             <select id="ap-cat" class="bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
-              ${['Sembako', 'Minuman', 'Mie & Snack', 'Lainnya'].map((c) => `<option value="${c}">${c}</option>`).join('')}
+              ${["Sembako", "Minuman", "Mie & Snack", "Lainnya"].map((c) => `<option value="${c}">${c}</option>`).join("")}
             </select>
             <input id="ap-unit" type="text" value="${escapeHtml(sd.unit)}" placeholder="Satuan (pcs/kg/btl)" class="bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
           </div>
@@ -1248,7 +1348,7 @@
           </button>
         </form>
       `;
-    } else if (state.sheet === 'switch_warung') {
+    } else if (state.sheet === "switch_warung") {
       content = `
         <div class="space-y-4">
           <div class="flex items-center justify-between">
@@ -1258,14 +1358,18 @@
           <div class="space-y-2 max-h-48 overflow-y-auto">
             ${(state.allWarungs || [])
               .map(
-                (w) => `<button data-wid="${w.id}" class="switch-wid-btn w-full text-left p-3 rounded-xl border ${
-                  w.id === state.warung?.id ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'
+                (
+                  w,
+                ) => `<button data-wid="${w.id}" class="switch-wid-btn w-full text-left p-3 rounded-xl border ${
+                  w.id === state.warung?.id
+                    ? "border-emerald-500 bg-emerald-50"
+                    : "border-slate-200 bg-white"
                 }">
                   <p class="font-bold text-sm text-slate-900">${escapeHtml(w.name)}</p>
                   <p class="text-xs text-slate-500">${escapeHtml(w.owner_name)} • ${w.plan.toUpperCase()}</p>
-                </button>`
+                </button>`,
               )
-              .join('')}
+              .join("")}
           </div>
           <form id="form-new-warung" class="space-y-2.5 pt-3 border-t border-slate-200">
             <p class="text-xs font-bold text-slate-600">Atau Buat Warung Baru (Narasumber Baru):</p>
@@ -1275,7 +1379,7 @@
           </form>
         </div>
       `;
-    } else if (state.sheet === 'midtrans_sim') {
+    } else if (state.sheet === "midtrans_sim") {
       content = `
         <div class="space-y-4">
           <div class="flex items-center justify-between">
@@ -1293,11 +1397,11 @@
             </div>
             <div class="flex justify-between text-sm pt-2 border-t border-slate-200">
               <span class="font-bold text-slate-700">Total Tagihan</span>
-              <span class="font-extrabold text-emerald-700">Rp 15.000</span>
+              <span class="font-extrabold text-emerald-700">Rp 25.000</span>
             </div>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">
-            Info: ${escapeHtml(state.sheetData?.reason || '')}
+            Info: ${escapeHtml(state.sheetData?.reason || "")}
           </p>
           <button id="btn-confirm-sim-pro" class="touch-btn-lg w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-2xl py-3.5">
             Simulasikan Bayar Sukses (QRIS / VA Sandbox)
@@ -1317,7 +1421,7 @@
 
   // ---------- Main Render & Events ----------
   function render() {
-    const app = document.getElementById('app');
+    const app = document.getElementById("app");
     if (!app) return;
 
     if (state.loading) {
@@ -1336,42 +1440,52 @@
       return;
     }
 
-    let body = '';
-    if (state.tab === 'kasir') body = renderKasirTab();
-    else if (state.tab === 'kasbon') body = renderKasbonTab();
-    else if (state.tab === 'stok') body = renderStokTab();
-    else if (state.tab === 'rekap') body = renderRekapTab();
+    let body = "";
+    if (state.tab === "kasir") body = renderKasirTab();
+    else if (state.tab === "kasbon") body = renderKasbonTab();
+    else if (state.tab === "stok") body = renderStokTab();
+    else if (state.tab === "rekap") body = renderRekapTab();
 
-    app.innerHTML = renderHeader() + `<main class="flex-1">${body}</main>` + renderBottomNav() + renderActiveSheet();
+    app.innerHTML =
+      renderHeader() +
+      `<main class="flex-1">${body}</main>` +
+      renderBottomNav() +
+      renderActiveSheet();
     bindEvents();
   }
 
   function bindEvents() {
-    document.getElementById('btn-enter-app')?.addEventListener('click', enterApp);
-    document.getElementById('btn-open-switch-warung')?.addEventListener('click', () => {
-      state.sheet = 'switch_warung';
-      render();
-    });
-    document.getElementById('btn-header-switch')?.addEventListener('click', () => {
-      state.sheet = 'switch_warung';
-      render();
-    });
+    document
+      .getElementById("btn-enter-app")
+      ?.addEventListener("click", enterApp);
+    document
+      .getElementById("btn-open-switch-warung")
+      ?.addEventListener("click", () => {
+        state.sheet = "switch_warung";
+        render();
+      });
+    document
+      .getElementById("btn-header-switch")
+      ?.addEventListener("click", () => {
+        state.sheet = "switch_warung";
+        render();
+      });
 
     // Navigation Tabs
-    document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         state.tab = btn.dataset.tab;
         render();
       });
     });
 
     // Kasir Search & Category
-    const ks = document.getElementById('kasir-search');
+    const ks = document.getElementById("kasir-search");
     if (ks) {
-      ks.addEventListener('input', (e) => {
+      ks.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
         render();
-        const nextKs = document.getElementById('kasir-search');
+        const nextKs = document.getElementById("kasir-search");
         if (nextKs) {
           nextKs.focus();
           nextKs.setSelectionRange(nextKs.value.length, nextKs.value.length);
@@ -1379,134 +1493,167 @@
       });
     }
 
-    document.querySelectorAll('.cat-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".cat-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
         state.categoryFilter = btn.dataset.cat;
         render();
       });
     });
 
-    document.querySelectorAll('.tap-add-prod').forEach((el) => {
-      el.addEventListener('click', () => adjustCart(el.dataset.id, 1));
+    document.querySelectorAll(".tap-add-prod").forEach((el) => {
+      el.addEventListener("click", () => adjustCart(el.dataset.id, 1));
     });
 
-    document.querySelectorAll('.cart-step').forEach((btn) => {
-      btn.addEventListener('click', () => adjustCart(btn.dataset.id, Number(btn.dataset.delta)));
+    document.querySelectorAll(".cart-step").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        adjustCart(btn.dataset.id, Number(btn.dataset.delta)),
+      );
     });
 
-    document.getElementById('btn-clear-cart')?.addEventListener('click', () => {
+    document.getElementById("btn-clear-cart")?.addEventListener("click", () => {
       state.cart = {};
       render();
     });
 
-    document.getElementById('btn-pay-tunai')?.addEventListener('click', checkoutTunai);
-    document.getElementById('btn-pay-kasbon')?.addEventListener('click', openKasbonSheet);
-    document.getElementById('btn-empty-add-prod')?.addEventListener('click', openAddProductSheet);
+    document
+      .getElementById("btn-pay-tunai")
+      ?.addEventListener("click", checkoutTunai);
+    document
+      .getElementById("btn-pay-kasbon")
+      ?.addEventListener("click", openKasbonSheet);
+    document
+      .getElementById("btn-empty-add-prod")
+      ?.addEventListener("click", openAddProductSheet);
 
     // Kasbon Tab
-    document.querySelectorAll('.kfilter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".kfilter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         state.kasbonFilter = btn.dataset.kfilter;
         render();
       });
     });
-    document.querySelectorAll('.btn-pay-kasbon').forEach((btn) => {
-      btn.addEventListener('click', () => openPayKasbonSheet(btn.dataset.tx));
+    document.querySelectorAll(".btn-pay-kasbon").forEach((btn) => {
+      btn.addEventListener("click", () => openPayKasbonSheet(btn.dataset.tx));
     });
-    document.querySelectorAll('.btn-wa-kasbon').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".btn-wa-kasbon").forEach((btn) => {
+      btn.addEventListener("click", () => {
         const tx = state.transactions.find((t) => t.id === btn.dataset.tx);
         if (tx) sendWaReminder(tx);
       });
     });
 
     // Stok Tab
-    const ss = document.getElementById('stok-search');
+    const ss = document.getElementById("stok-search");
     if (ss) {
-      ss.addEventListener('input', (e) => {
+      ss.addEventListener("input", (e) => {
         state.stokSearch = e.target.value;
         render();
-        const nextSs = document.getElementById('stok-search');
+        const nextSs = document.getElementById("stok-search");
         if (nextSs) {
           nextSs.focus();
           nextSs.setSelectionRange(nextSs.value.length, nextSs.value.length);
         }
       });
     }
-    document.getElementById('btn-top-stock-in')?.addEventListener('click', () => openStockInSheet());
-    document.getElementById('btn-top-add-prod')?.addEventListener('click', openAddProductSheet);
-    document.querySelectorAll('.btn-item-stock-in').forEach((btn) => {
-      btn.addEventListener('click', () => openStockInSheet(btn.dataset.pid));
+    document
+      .getElementById("btn-top-stock-in")
+      ?.addEventListener("click", () => openStockInSheet());
+    document
+      .getElementById("btn-top-add-prod")
+      ?.addEventListener("click", openAddProductSheet);
+    document.querySelectorAll(".btn-item-stock-in").forEach((btn) => {
+      btn.addEventListener("click", () => openStockInSheet(btn.dataset.pid));
     });
 
     // Rekap Tab
-    document.querySelectorAll('.rperiod-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".rperiod-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         const p = btn.dataset.rperiod;
-        if (p === 'bulan_ini' && state.warung?.plan !== 'pro') {
-          showToast('Rekap Bulanan adalah fitur Pro (Rp 15.000/bln)', 'warning');
+        if (p === "bulan_ini" && state.warung?.plan !== "pro") {
+          showToast(
+            "Rekap Bulanan adalah fitur Pro (Rp 25.000/bln)",
+            "warning",
+          );
           return;
         }
         state.rekapPeriod = p;
         render();
       });
     });
-    document.getElementById('btn-export-csv')?.addEventListener('click', exportCsv);
-    document.getElementById('btn-upgrade-midtrans')?.addEventListener('click', handleMidtransUpgrade);
+    document
+      .getElementById("btn-export-csv")
+      ?.addEventListener("click", exportCsv);
+    document
+      .getElementById("btn-upgrade-midtrans")
+      ?.addEventListener("click", handleMidtransUpgrade);
 
     // Sheets Close
-    document.querySelectorAll('.close-sheet').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".close-sheet").forEach((btn) => {
+      btn.addEventListener("click", () => {
         state.sheet = null;
         render();
       });
     });
 
     // Sheet: Kasbon Checkout
-    document.querySelectorAll('.pick-cust-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".pick-cust-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
         state.sheetData.isNewCustomer = false;
         state.sheetData.selectedCustomerId = btn.dataset.cid;
         render();
       });
     });
-    document.getElementById('btn-toggle-new-cust')?.addEventListener('click', () => {
-      state.sheetData.isNewCustomer = true;
-      render();
-    });
-    document.getElementById('input-new-cust-name')?.addEventListener('input', (e) => {
-      state.sheetData.newCustomerName = e.target.value;
-    });
-    document.getElementById('input-new-cust-phone')?.addEventListener('input', (e) => {
-      state.sheetData.newCustomerPhone = e.target.value;
-    });
-    document.querySelectorAll('.pick-due-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document
+      .getElementById("btn-toggle-new-cust")
+      ?.addEventListener("click", () => {
+        state.sheetData.isNewCustomer = true;
+        render();
+      });
+    document
+      .getElementById("input-new-cust-name")
+      ?.addEventListener("input", (e) => {
+        state.sheetData.newCustomerName = e.target.value;
+      });
+    document
+      .getElementById("input-new-cust-phone")
+      ?.addEventListener("input", (e) => {
+        state.sheetData.newCustomerPhone = e.target.value;
+      });
+    document.querySelectorAll(".pick-due-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         state.sheetData.dueDate = btn.dataset.due;
         render();
       });
     });
-    document.getElementById('input-due-date')?.addEventListener('change', (e) => {
-      state.sheetData.dueDate = e.target.value;
-    });
-    document.getElementById('form-kasbon-checkout')?.addEventListener('submit', submitKasbonCheckout);
+    document
+      .getElementById("input-due-date")
+      ?.addEventListener("change", (e) => {
+        state.sheetData.dueDate = e.target.value;
+      });
+    document
+      .getElementById("form-kasbon-checkout")
+      ?.addEventListener("submit", submitKasbonCheckout);
 
     // Sheet: Pay Kasbon
-    document.getElementById('btn-fill-full')?.addEventListener('click', () => {
+    document.getElementById("btn-fill-full")?.addEventListener("click", () => {
       state.sheetData.amount = state.sheetData.remaining;
       render();
     });
-    document.getElementById('btn-fill-half')?.addEventListener('click', () => {
+    document.getElementById("btn-fill-half")?.addEventListener("click", () => {
       state.sheetData.amount = Math.ceil(state.sheetData.remaining / 2);
       render();
     });
-    document.getElementById('input-pay-amount')?.addEventListener('input', (e) => {
-      state.sheetData.amount = e.target.value;
-    });
-    document.getElementById('form-pay-kasbon')?.addEventListener('submit', submitPayKasbon);
+    document
+      .getElementById("input-pay-amount")
+      ?.addEventListener("input", (e) => {
+        state.sheetData.amount = e.target.value;
+      });
+    document
+      .getElementById("form-pay-kasbon")
+      ?.addEventListener("submit", submitPayKasbon);
 
     // Sheet: Stock In (live calculation)
-    document.getElementById('si-product')?.addEventListener('change', (e) => {
+    document.getElementById("si-product")?.addEventListener("change", (e) => {
       const prod = state.products.find((p) => p.id === e.target.value);
       state.sheetData.product_id = e.target.value;
       if (prod) {
@@ -1515,93 +1662,157 @@
       }
       render();
     });
-    document.getElementById('si-source-type')?.addEventListener('change', (e) => {
-      state.sheetData.source_type = e.target.value;
-    });
-    document.getElementById('si-source-name')?.addEventListener('input', (e) => {
-      state.sheetData.source_name = e.target.value;
-    });
+    document
+      .getElementById("si-source-type")
+      ?.addEventListener("change", (e) => {
+        state.sheetData.source_type = e.target.value;
+      });
+    document
+      .getElementById("si-source-name")
+      ?.addEventListener("input", (e) => {
+        state.sheetData.source_name = e.target.value;
+      });
     const updateDiffLive = () => {
-      const ord = Number(document.getElementById('si-ordered')?.value || 0);
-      const rec = Number(document.getElementById('si-received')?.value || 0);
+      const ord = Number(document.getElementById("si-ordered")?.value || 0);
+      const rec = Number(document.getElementById("si-received")?.value || 0);
       state.sheetData.qty_ordered = ord;
       state.sheetData.qty_received = rec;
       const diff = rec - ord;
-      const banner = document.getElementById('si-diff-banner');
+      const banner = document.getElementById("si-diff-banner");
       if (banner) {
         banner.className = `px-3 py-2 rounded-xl text-xs font-bold ${
-          diff === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700 border border-red-200'
+          diff === 0
+            ? "bg-emerald-50 text-emerald-700"
+            : "bg-red-50 text-red-700 border border-red-200"
         }`;
         banner.textContent =
-          diff === 0 ? '✓ Jumlah barang datang sesuai pesanan' : `⚠ Selisih ${diff > 0 ? '+' + diff : diff} dari pesanan!`;
+          diff === 0
+            ? "✓ Jumlah barang datang sesuai pesanan"
+            : `⚠ Selisih ${diff > 0 ? "+" + diff : diff} dari pesanan!`;
       }
     };
-    document.getElementById('si-ordered')?.addEventListener('input', updateDiffLive);
-    document.getElementById('si-received')?.addEventListener('input', updateDiffLive);
+    document
+      .getElementById("si-ordered")
+      ?.addEventListener("input", updateDiffLive);
+    document
+      .getElementById("si-received")
+      ?.addEventListener("input", updateDiffLive);
 
     const updateMarginLive = () => {
-      const buy = Number(document.getElementById('si-buy-price')?.value || 0);
-      const sell = Number(document.getElementById('si-sell-price')?.value || 0);
+      const buy = Number(document.getElementById("si-buy-price")?.value || 0);
+      const sell = Number(document.getElementById("si-sell-price")?.value || 0);
       state.sheetData.buy_price = buy;
       state.sheetData.sell_price = sell;
-      const el = document.getElementById('si-margin-preview');
+      const el = document.getElementById("si-margin-preview");
       if (el) el.textContent = rp(sell - buy);
     };
-    document.getElementById('si-buy-price')?.addEventListener('input', updateMarginLive);
-    document.getElementById('si-sell-price')?.addEventListener('input', updateMarginLive);
-    document.getElementById('si-note')?.addEventListener('input', (e) => {
+    document
+      .getElementById("si-buy-price")
+      ?.addEventListener("input", updateMarginLive);
+    document
+      .getElementById("si-sell-price")
+      ?.addEventListener("input", updateMarginLive);
+    document.getElementById("si-note")?.addEventListener("input", (e) => {
       state.sheetData.note = e.target.value;
     });
-    document.getElementById('form-stock-in')?.addEventListener('submit', submitStockIn);
+    document
+      .getElementById("form-stock-in")
+      ?.addEventListener("submit", submitStockIn);
 
     // Sheet: Add Product
-    document.getElementById('ap-name')?.addEventListener('input', (e) => (state.sheetData.name = e.target.value));
-    document.getElementById('ap-cat')?.addEventListener('change', (e) => (state.sheetData.category = e.target.value));
-    document.getElementById('ap-unit')?.addEventListener('input', (e) => (state.sheetData.unit = e.target.value));
-    document.getElementById('ap-buy')?.addEventListener('input', (e) => (state.sheetData.buy_price = e.target.value));
-    document.getElementById('ap-sell')?.addEventListener('input', (e) => (state.sheetData.sell_price = e.target.value));
-    document.getElementById('ap-stock')?.addEventListener('input', (e) => (state.sheetData.stock = e.target.value));
-    document.getElementById('ap-min')?.addEventListener('input', (e) => (state.sheetData.min_stock = e.target.value));
-    document.getElementById('form-add-product')?.addEventListener('submit', submitAddProduct);
+    document
+      .getElementById("ap-name")
+      ?.addEventListener(
+        "input",
+        (e) => (state.sheetData.name = e.target.value),
+      );
+    document
+      .getElementById("ap-cat")
+      ?.addEventListener(
+        "change",
+        (e) => (state.sheetData.category = e.target.value),
+      );
+    document
+      .getElementById("ap-unit")
+      ?.addEventListener(
+        "input",
+        (e) => (state.sheetData.unit = e.target.value),
+      );
+    document
+      .getElementById("ap-buy")
+      ?.addEventListener(
+        "input",
+        (e) => (state.sheetData.buy_price = e.target.value),
+      );
+    document
+      .getElementById("ap-sell")
+      ?.addEventListener(
+        "input",
+        (e) => (state.sheetData.sell_price = e.target.value),
+      );
+    document
+      .getElementById("ap-stock")
+      ?.addEventListener(
+        "input",
+        (e) => (state.sheetData.stock = e.target.value),
+      );
+    document
+      .getElementById("ap-min")
+      ?.addEventListener(
+        "input",
+        (e) => (state.sheetData.min_stock = e.target.value),
+      );
+    document
+      .getElementById("form-add-product")
+      ?.addEventListener("submit", submitAddProduct);
 
     // Sheet: Switch / Create Warung
-    document.querySelectorAll('.switch-wid-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".switch-wid-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         state.sheet = null;
         state.cart = {};
         state.isLoggedIn = true;
-        localStorage.setItem('warungcatat_entered', '1');
+        localStorage.setItem("warungcatat_entered", "1");
         loadAppData(btn.dataset.wid);
       });
     });
-    document.getElementById('form-new-warung')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('nw-name')?.value.trim();
-      const owner = document.getElementById('nw-owner')?.value.trim();
-      if (!name || !owner) return;
-      try {
-        const created = await window.WarungDB.createOrSwitchWarung({ name, owner_name: owner, phone: '' });
-        state.sheet = null;
-        state.isLoggedIn = true;
-        localStorage.setItem('warungcatat_entered', '1');
-        await loadAppData(created.id);
-        showToast(`Warung "${created.name}" siap digunakan!`, 'success');
-      } catch (err) {
-        showToast('Gagal membuat warung: ' + err.message, 'error');
-      }
-    });
+    document
+      .getElementById("form-new-warung")
+      ?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("nw-name")?.value.trim();
+        const owner = document.getElementById("nw-owner")?.value.trim();
+        if (!name || !owner) return;
+        try {
+          const created = await window.WarungDB.createOrSwitchWarung({
+            name,
+            owner_name: owner,
+            phone: "",
+          });
+          state.sheet = null;
+          state.isLoggedIn = true;
+          localStorage.setItem("warungcatat_entered", "1");
+          await loadAppData(created.id);
+          showToast(`Warung "${created.name}" siap digunakan!`, "success");
+        } catch (err) {
+          showToast("Gagal membuat warung: " + err.message, "error");
+        }
+      });
 
     // Sheet: Midtrans Sim
-    document.getElementById('btn-confirm-sim-pro')?.addEventListener('click', confirmSimulatedPro);
+    document
+      .getElementById("btn-confirm-sim-pro")
+      ?.addEventListener("click", confirmSimulatedPro);
   }
 
   // Load Midtrans Snap.js dynamically if client key configured
   if (cfg.MIDTRANS_CLIENT_KEY) {
-    const script = document.createElement('script');
-    script.src = cfg.MIDTRANS_SNAP_URL || 'https://app.sandbox.midtrans.com/snap/snap.js';
-    script.setAttribute('data-client-key', cfg.MIDTRANS_CLIENT_KEY);
+    const script = document.createElement("script");
+    script.src =
+      cfg.MIDTRANS_SNAP_URL || "https://app.sandbox.midtrans.com/snap/snap.js";
+    script.setAttribute("data-client-key", cfg.MIDTRANS_CLIENT_KEY);
     document.head.appendChild(script);
   }
 
-  document.addEventListener('DOMContentLoaded', () => loadAppData());
+  document.addEventListener("DOMContentLoaded", () => loadAppData());
 })();
